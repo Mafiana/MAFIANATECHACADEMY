@@ -14,6 +14,7 @@ const NAV = [
   ["payments", "/portal/payments", "Payments", "payments"],
   ["attendance", "/portal/attendance", "Attendance", "attendance"],
   ["feedback", "/portal/feedback", "Feedback", "megaphone"],
+  ["support", "/portal/support", "Support", "bell"],   // ← ADD THIS
   ["profile", "/portal/profile", "Profile", "profile"],
 ];
 

@@ -19,7 +19,7 @@ export default async function Quizzes() {
         <h3>Interactive Computer Science Course</h3>
         <div className="stat" style={{ borderBottom: 0 }}>
           <span>Beginner to advanced · module quizzes, final test and certificate <span className="m">· available to every student</span></span>
-          <OpenCourseButton />
+<OpenCourseButton label="Start or continue" />
         </div>
       </div>
       {!courses.length && <div className="card"><p className="m" style={{ margin: 0 }}>You are not enrolled in a course yet. Your modules appear here after you enroll.</p></div>}

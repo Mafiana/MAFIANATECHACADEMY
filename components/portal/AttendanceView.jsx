@@ -109,16 +109,6 @@ export default function AttendanceView({ pct, present, absent, total, records, e
                 })}
               </div>
             </div>
-
-            <div className="at-list">
-              {!view.rows.length && <p className="at-empty">No classes marked this month.</p>}
-              {view.rows.map((r) => (
-                <div className="at-row" key={r.id}>
-                  <span>{r.label}</span>
-                  <span className={"at-badge " + (r.present ? "ok" : "bad")}>{r.present ? <Check size={16} sw={2.6} /> : <XIcon size={16} sw={2.6} />}{r.present ? "Present" : "Absent"}</span>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
       )}

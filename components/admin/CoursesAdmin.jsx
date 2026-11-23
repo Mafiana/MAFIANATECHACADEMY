@@ -4,6 +4,7 @@ import { CATALOG, CATEGORIES, LEVELS } from "../../lib/catalog";
 import { NoticeModal } from "../Modal";
 
 const KEY = "maf_courses";
+const PRICE_KEY = "maf_show_prices";   // ← NEW
 const naira = (x) => "₦" + Number(x || 0).toLocaleString("en-NG");
 
 function load() {
@@ -18,54 +19,75 @@ export default function CoursesAdmin() {
   const [courses, setCourses] = useState([]);
   const [form, setForm] = useState(null);
   const [notice, setNotice] = useState("");
+  const [showPrices, setShowPrices] = useState(false);  // ← NEW
 
-  useEffect(() => setCourses(load()), []);
+  useEffect(() => {
+    setCourses(load());
+    // load the show/hide setting
+    try {
+      setShowPrices(localStorage.getItem(PRICE_KEY) === "1");
+    } catch {}
+  }, []);
 
   function persist(next) {
     setCourses(next);
     localStorage.setItem(KEY, JSON.stringify(next));
   }
 
-  function save() {
-    if (!form.name.trim() || !form.slug.trim()) return setNotice("Name and slug are required.");
-    const row = {
-      ...form,
-      weeks: Number(form.weeks) || 0,
-      physical: Number(form.physical) || 0,
-      online: Number(form.online) || 0,
-    };
-    const i = courses.findIndex((c) => c.slug === row.slug);
-    const next = i >= 0 ? courses.map((c, idx) => (idx === i ? row : c)) : [...courses, row];
-    persist(next);
-    setForm(null);
+  // ← NEW: toggle prices on the public site
+  function togglePrices() {
+    const next = !showPrices;
+    setShowPrices(next);
+    localStorage.setItem(PRICE_KEY, next ? "1" : "0");
   }
+
+  // ... keep your existing save() function as is ...
 
   return (
     <div className="card" id="courses-admin">
       {/* Header */}
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
         <h3 style={{ margin: 0 }}>Courses</h3>
-        <button
-          type="button"
-          className="btn sm"
-          onClick={() =>
-            setForm({
-              slug: "",
-              name: "",
-              category: CATEGORIES[0],
-              level: LEVELS[0],
-              weeks: 4,
-              physical: 0,
-              online: 0,
-              short: "",
-              tagline: "",
-              image: "/courses/computer-basics.svg",
-            })
-          }
-        >
-          + Add course
-        </button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {/* NEW BUTTON */}
+          <button
+            type="button"
+            className={"btn sm" + (showPrices ? "" : " ghost")}
+            onClick={togglePrices}
+          >
+            {showPrices ? "Prices: Visible on site" : "Prices: Hidden on site"}
+          </button>
+
+          <button
+            type="button"
+            className="btn sm"
+            onClick={() =>
+              setForm({
+                slug: "",
+                name: "",
+                category: CATEGORIES[0],
+                level: LEVELS[0],
+                weeks: 4,
+                physical: 0,
+                online: 0,
+                short: "",
+                tagline: "",
+                image: "/courses/computer-basics.svg",
+              })
+            }
+          >
+            + Add course
+          </button>
+        </div>
       </div>
+
+      <p className="m" style={{ margin: "8px 0 0" }}>
+        {showPrices
+          ? "Course prices are currently shown on the homepage and course pages."
+          : "Course prices are hidden on the public website. Only admin can see them here."}
+      </p>
+
+      {/* ... rest of your list + form stays the same ... */}
 
       {/* Course list */}
       <div className="adm-list" style={{ marginTop: 18 }}>

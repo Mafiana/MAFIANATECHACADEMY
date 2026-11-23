@@ -41,7 +41,6 @@ export default function Course({ params }) {
             <ul className="cd-badges">
               <li>{c.level}</li><li>{c.weeks} weeks</li><li>Online or physical</li><li>Certificate included</li>
             </ul>
-            <p className="cd-from">From <b>{naira(c.online)}</b> online · <b>{naira(c.physical)}</b> physical</p>
           </div>
         </header>
 
@@ -88,8 +87,38 @@ export default function Course({ params }) {
               {FAQ.map(([q, a]) => <details className="card" key={q}><summary>{q}</summary><p className="m">{a}</p></details>)}
             </section>
           </div>
-          <div className="cd-side"><CourseFeeCard course={c} /></div>
-        </div>
+<div className="cd-side">
+  <aside className="fc card" aria-label="Enrollment">
+    <h3 style={{ marginTop: 0 }}>Ready to enroll?</h3>
+    <p className="m">Contact us on WhatsApp to get the current fee and book your seat.</p>
+    <a
+      className="btn fc-btn"
+      target="_blank"
+      rel="noopener noreferrer"
+      href={`https://wa.me/234XXXXXXXXXX?text=${encodeURIComponent(
+        `Hello MAF Tech Academy, I want to enroll for ${c.name}.`
+      )}`}
+    >
+      Enroll on WhatsApp
+    </a>
+    <a
+      className="btn ghost fc-btn"
+      target="_blank"
+      rel="noopener noreferrer"
+      href={`https://wa.me/234XXXXXXXXXX?text=${encodeURIComponent(
+        `Hello MAF Tech Academy, I have a question about ${c.name}.`
+      )}`}
+    >
+      Ask a question
+    </a>
+    <ul className="fc-incl">
+      <li>Certificate on completion</li>
+      <li>Academy ID card and learning materials</li>
+      <li>Access to your student portal with lessons and quizzes</li>
+      <li>Career support after the course</li>
+    </ul>
+  </aside>
+</div>        </div>
 
         <section className="cd-more">
           <h2>More courses you may like</h2>

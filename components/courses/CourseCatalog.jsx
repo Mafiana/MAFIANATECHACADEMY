@@ -69,7 +69,6 @@ export default function CourseCatalog({ courses, categories, levels }) {
               <select value={sort} onChange={(e) => setSort(e.target.value)}>
                 <option value="featured">Featured</option>
                 <option value="short">Shortest first</option>
-                <option value="price">Lowest fee</option>
               </select>
             </label>
           </div>

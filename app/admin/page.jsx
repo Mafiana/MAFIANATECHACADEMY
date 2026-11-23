@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import Shell from "../../components/Shell";
 import EbookAdmin from "../../components/admin/EbookAdmin";
 import Greeting from "../../components/Greeting";
+import FeedbackAdmin from "../../components/admin/FeedbackAdmin";
+import SupportAdmin from "../../components/admin/SupportAdmin";
 import AdminMenuButton from "../../components/admin/AdminMenuButton";
 import Icon from "../../components/portal/Icons";
 import AddStudent from "../../components/admin/AddStudent";
@@ -231,6 +233,8 @@ export default async function Admin() {
             <a href="#shop-admin"><Icon name="shop" /> Student shop</a>
             <a href="#ebooks-admin"><Icon name="download" /> Ebooks</a>
             <a href="#announcements"><Icon name="megaphone" /> Announcements</a>
+            <a href="#feedback-admin"><Icon name="megaphone" /> Feedback</a>
+<a href="#support-admin"><Icon name="bell" /> Support</a>
             <a href="#instructors"><Icon name="instructor" /> Instructors</a>
             <a href="#export"><Icon name="download" /> Export</a>
             <a href="/portal"><Icon name="eye" /> My student view</a>
@@ -336,6 +340,9 @@ export default async function Admin() {
   missing={!!ebookRes?.error}
 />
 <CoursesAdmin />
+
+<FeedbackAdmin />
+<SupportAdmin />
 
             <div className="card" id="export">
               <h3>Export to Excel</h3>
