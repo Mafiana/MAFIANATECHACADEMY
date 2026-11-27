@@ -1570,3 +1570,58 @@ fieldset{min-width:0}
   position:relative;
   top:0;
 }
+
+
+
+/* ---- Premium 3D Course Cards ---- */
+.cc-grid {
+  perspective: 1200px;
+}
+
+.cc-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+  position: relative;
+  overflow: hidden;
+}
+
+.cc-3d:hover {
+  transform: none !important; /* let GSAP control it */
+  box-shadow: 0 25px 50px rgba(16, 32, 25, 0.22);
+  border-color: var(--green);
+}
+
+.cc-shine {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    600px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.18),
+    transparent 40%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: soft-light;
+}
+
+.cc-3d:hover .cc-shine {
+  opacity: 1;
+}
+
+/* Make sure image and content stay flat */
+.cc-3d .cc-img,
+.cc-3d .cc-body {
+  transform: translateZ(0);
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  .cc-3d {
+    transform: none !important;
+  }
+  .cc-shine {
+    display: none;
+  }
+}

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import ShopSection from "./ShopSection";
 import EbookSection from "./EbookSection";
 import Link from "next/link";
@@ -10,6 +10,10 @@ import CourseCard from "./courses/CourseCard";
 import BlogCard from "./blog/BlogCard";
 import { CATALOG } from "../lib/catalog";
 import { posts } from "../lib/posts";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const PHONE = process.env.NEXT_PUBLIC_WHATSAPP || "234XXXXXXXXXX";
 const naira = (x) => "₦" + x.toLocaleString("en-NG");
@@ -35,15 +39,10 @@ const SERVICES = [
 ];
 const SVG = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" };
 const SERVICE_ICONS = [
-  // Admission office: ID card
   <svg key="a" {...SVG}><rect x="4" y="3" width="16" height="18" rx="2.5" /><path d="M9 3v2.5h6V3" /><circle cx="12" cy="11" r="2.4" /><path d="M7.8 17.5c.7-2 2.2-3 4.2-3s3.5 1 4.2 3" /></svg>,
-  // Training hall and computer lab: monitor
   <svg key="b" {...SVG}><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>,
-  // Online class studio: play button
   <svg key="c" {...SVG}><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M10 9l5 3-5 3z" /></svg>,
-  // Certificates and exams: certificate with ribbon
   <svg key="d" {...SVG}><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h5" /><path d="M14 3l5 5v3" /><path d="M14 3v5h5" /><path d="M8.5 12h4M8.5 15.5h2.5" /><circle cx="17" cy="16" r="2.6" /><path d="M15.6 18.4L15 21l2-1 2 1-.6-2.6" /></svg>,
-  // Career support: briefcase
   <svg key="e" {...SVG}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18" /><path d="M11 13v2h2v-2" /></svg>,
 ];
 const MORE = [
@@ -58,7 +57,7 @@ const TEAM = [
     role: "Director & Lead Instructor",
     initials: "SM",
     twitter: "https://x.com/stanlee12242",
-linkedin: "https://www.linkedin.com/in/mafiana-stanley-403773223/",
+    linkedin: "https://www.linkedin.com/in/mafiana-stanley-403773223/",
   },
 ];
 const FAQ = [
@@ -123,6 +122,39 @@ function EnrollForm() {
 }
 
 export default function App({ shop, ebooks = [] }) {
+  const coursesGridRef = useRef(null);
+
+  useEffect(() => {
+    if (!coursesGridRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const cards = coursesGridRef.current.querySelectorAll(".cc");
+
+    gsap.fromTo(
+      cards,
+      { opacity: 0, y: 50, scale: 0.95 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: coursesGridRef.current,
+          start: "top 82%",
+          toggleActions: "play none none none",
+        },
+        clearProps: "all",
+      }
+    );
+
+    return () => {
+      ScrollTrigger.getAll().forEach((t) => {
+        if (t.trigger === coursesGridRef.current) t.kill();
+      });
+    };
+  }, []);
+
   return (
     <>
       <Navbar />
@@ -143,7 +175,7 @@ export default function App({ shop, ebooks = [] }) {
       </HeroSlider>
 
       <div className="wrap">
-        {/* ===== About the academy – alternating image / text ===== */}
+        {/* ===== About the academy ===== */}
         <Section
           id="about"
           title="About the academy"
@@ -163,7 +195,6 @@ export default function App({ shop, ebooks = [] }) {
             }
           `}</style>
           <div className="about-alt">
-            {/* 1. Image then text */}
             <div className="about-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
               <div className="about-img" style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "16/10", background: "var(--mint)", minHeight: 220 }}>
                 <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=80" alt="Students learning together" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
@@ -174,7 +205,6 @@ export default function App({ shop, ebooks = [] }) {
               </div>
             </div>
 
-            {/* 2. Text then image */}
             <div className="about-row reverse" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
               <div className="about-body" style={{ order: 1 }}>
                 <h3 style={{ fontSize: 24, margin: "0 0 12px" }}>{ABOUT[1][0]}</h3>
@@ -185,7 +215,6 @@ export default function App({ shop, ebooks = [] }) {
               </div>
             </div>
 
-            {/* 3. Image then text */}
             <div className="about-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
               <div className="about-img" style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "16/10", background: "var(--mint)", minHeight: 220 }}>
                 <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=900&q=80" alt="Flexible payment plans" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
@@ -196,7 +225,6 @@ export default function App({ shop, ebooks = [] }) {
               </div>
             </div>
 
-            {/* 4. Text then image */}
             <div className="about-row reverse" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
               <div className="about-body" style={{ order: 1 }}>
                 <h3 style={{ fontSize: 24, margin: "0 0 12px" }}>{ABOUT[3][0]}</h3>
@@ -252,7 +280,7 @@ export default function App({ shop, ebooks = [] }) {
           title="Courses"
           sub="Practical courses you can take in class or online. Open a course to see what you will learn, the full syllabus and the fee. Combo deals save you up to ₦30,000."
         >
-          <div className="cc-grid">
+          <div className="cc-grid" ref={coursesGridRef}>
             {CATALOG.map((c) => (
               <CourseCard key={c.slug} course={c} />
             ))}
@@ -264,19 +292,19 @@ export default function App({ shop, ebooks = [] }) {
             </Link>
           </p>
           <div className="combo-grid">
-  {COMBOS.map(([t, d, now, was]) => (
-    <article className="combo-card" key={t}>
-      <div className="combo-badge">Combo deal</div>
-      <h3>{t}</h3>
-      <p className="combo-desc">{d}</p>
-      <div className="combo-price">
-        <b>{naira(now)}</b>
-        <s>{naira(was)}</s>
-      </div>
-      <div className="combo-save">You save {naira(was - now)}</div>
-    </article>
-  ))}
-</div>
+            {COMBOS.map(([t, d, now, was]) => (
+              <article className="combo-card" key={t}>
+                <div className="combo-badge">Combo deal</div>
+                <h3>{t}</h3>
+                <p className="combo-desc">{d}</p>
+                <div className="combo-price">
+                  <b>{naira(now)}</b>
+                  <s>{naira(was)}</s>
+                </div>
+                <div className="combo-save">You save {naira(was - now)}</div>
+              </article>
+            ))}
+          </div>
           <p className="sub" style={{ marginTop: 20 }}>
             Early bird: first 10 students who pay in full get ₦10,000 off. Bring a friend and you both get ₦5,000
             off.
@@ -288,11 +316,11 @@ export default function App({ shop, ebooks = [] }) {
           <div className="more-list">
             {MORE.map(([t, d, text, label], i) => (
               <div className={"more-row" + (i % 2 === 1 ? " reverse" : "")} key={t}>
-               <div className="more-img">
-  {i === 0 && <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80" alt="Corporate training" />}
-  {i === 1 && <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80" alt="Online courses" />}
-  {i === 2 && <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80" alt="Course + laptop" />}
-</div>
+                <div className="more-img">
+                  {i === 0 && <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80" alt="Corporate training" />}
+                  {i === 1 && <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80" alt="Online courses" />}
+                  {i === 2 && <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80" alt="Course + laptop" />}
+                </div>
                 <div className="more-body">
                   <h3>{t}</h3>
                   <p>{d}</p>
@@ -309,14 +337,13 @@ export default function App({ shop, ebooks = [] }) {
           </div>
         </Section>
 
-        {/* ===== Run your own academy (Pricing) ===== */}
+        {/* ===== Run your own academy ===== */}
         <Section
           id="schools"
           title="Run your own academy on MAFIANA"
           sub="Other computer schools can use our system to manage students, fees and certificates. Sample monthly pricing."
         >
           <div className="plans-grid">
-            {/* Starter */}
             <article className="plan-card">
               <div className="plan-top">
                 <div className="plan-icon starter">
@@ -344,7 +371,6 @@ export default function App({ shop, ebooks = [] }) {
               </WaLink>
             </article>
 
-            {/* Growth (Most Popular) */}
             <article className="plan-card popular">
               <div className="popular-badge">★ Most Popular</div>
               <div className="plan-top dark">
@@ -372,7 +398,6 @@ export default function App({ shop, ebooks = [] }) {
               </WaLink>
             </article>
 
-            {/* Network */}
             <article className="plan-card">
               <div className="plan-top">
                 <div className="plan-icon network">

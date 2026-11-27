@@ -1,6 +1,10 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import CourseCard from "./CourseCard";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 function SearchIcon() {
   return (
@@ -16,6 +20,7 @@ export default function CourseCatalog({ courses, categories, levels }) {
   const [cat, setCat] = useState("All");
   const [level, setLevel] = useState("All");
   const [sort, setSort] = useState("featured");
+  const gridRef = useRef(null);
 
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();
@@ -29,6 +34,43 @@ export default function CourseCatalog({ courses, categories, levels }) {
     if (sort === "price") out = [...out].sort((a, b) => a.online - b.online);
     return out;
   }, [courses, q, cat, level, sort]);
+
+  // Scroll-triggered staggered entrance
+  useEffect(() => {
+    if (!gridRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const cards = gridRef.current.querySelectorAll(".cc");
+
+    // Kill previous triggers when filters change
+    ScrollTrigger.getAll().forEach((t) => {
+      if (t.trigger?.closest?.(".cc-grid") === gridRef.current) t.kill();
+    });
+
+    gsap.fromTo(
+      cards,
+      { opacity: 0, y: 50, scale: 0.95 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: gridRef.current,
+          start: "top 85%",
+          toggleActions: "play none none none",
+        },
+        clearProps: "all",
+      }
+    );
+
+    return () => {
+      ScrollTrigger.getAll().forEach((t) => {
+        if (t.trigger?.closest?.(".cc-grid") === gridRef.current) t.kill();
+      });
+    };
+  }, [list]);
 
   return (
     <>
@@ -74,11 +116,16 @@ export default function CourseCatalog({ courses, categories, levels }) {
           </div>
         </div>
       </div>
+
       <p className="m cat-count" aria-live="polite">
         {list.length} course{list.length === 1 ? "" : "s"}
       </p>
-      {!list.length && <p className="m">No course matches that. Try a different word or clear the filters.</p>}
-      <div className="cc-grid">
+
+      {!list.length && (
+        <p className="m">No course matches that. Try a different word or clear the filters.</p>
+      )}
+
+      <div className="cc-grid" ref={gridRef}>
         {list.map((c) => (
           <CourseCard key={c.slug} course={c} />
         ))}
