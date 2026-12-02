@@ -124,36 +124,93 @@ function EnrollForm() {
 export default function App({ shop, ebooks = [] }) {
   const coursesGridRef = useRef(null);
 
-  useEffect(() => {
-    if (!coursesGridRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+ useEffect(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const cards = coursesGridRef.current.querySelectorAll(".cc");
-
-    gsap.fromTo(
-      cards,
-      { opacity: 0, y: 50, scale: 0.95 },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 0.75,
-        stagger: 0.1,
+  const ctx = gsap.context(() => {
+    // 1. Course cards – better staggered entrance
+    if (coursesGridRef.current) {
+      const cards = coursesGridRef.current.querySelectorAll(".cc");
+      gsap.from(cards, {
+        opacity: 0,
+        y: 60,
+        scale: 0.94,
+        duration: 0.8,
+        stagger: 0.12,
         ease: "power3.out",
         scrollTrigger: {
           trigger: coursesGridRef.current,
-          start: "top 82%",
+          start: "top 85%",
           toggleActions: "play none none none",
         },
-        clearProps: "all",
-      }
-    );
-
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => {
-        if (t.trigger === coursesGridRef.current) t.kill();
       });
-    };
-  }, []);
+    }
+
+    // 2. Section titles + subtitles
+    gsap.utils.toArray("section > h2, section > .sub").forEach((el) => {
+      gsap.from(el, {
+        opacity: 0,
+        y: 30,
+        duration: 0.7,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 88%",
+          toggleActions: "play none none none",
+        },
+      });
+    });
+
+    // 3. About section rows
+    gsap.utils.toArray(".about-row").forEach((row, i) => {
+      const img = row.querySelector(".about-img");
+      const body = row.querySelector(".about-body");
+
+      gsap.from([img, body], {
+        opacity: 0,
+        y: 40,
+        duration: 0.85,
+        stagger: 0.15,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: row,
+          start: "top 80%",
+          toggleActions: "play none none none",
+        },
+      });
+    });
+
+    // 4. Services cycle items
+    gsap.utils.toArray(".svc-cycle li").forEach((item, i) => {
+      gsap.from(item, {
+        opacity: 0,
+        x: -20,
+        duration: 0.6,
+        delay: i * 0.08,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".svc-cycle",
+          start: "top 80%",
+          toggleActions: "play none none none",
+        },
+      });
+    });
+
+    // 5. Soft parallax on hero content
+    gsap.to(".hero2-content", {
+      yPercent: 12,
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".hero2",
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      },
+    });
+  });
+
+  return () => ctx.revert(); // clean up all animations & ScrollTriggers
+}, []);
 
   return (
     <>

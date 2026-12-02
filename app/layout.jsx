@@ -2,6 +2,7 @@ import "./globals.css";
 import "./upgrades.css";
 import RevealObserver from "../components/RevealObserver";
 import ScrollTop from "../components/ScrollTop";
+import SmoothScroll from "../components/SmoothScroll";
 
 export const metadata = {
   title: "MAF Tech Academy | Computer, Data, Design and Web Development",
@@ -21,9 +22,11 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
-        {children}
-        <RevealObserver />
-        <ScrollTop />
+        <SmoothScroll>
+          {children}
+          <RevealObserver />
+          <ScrollTop />
+        </SmoothScroll>
       </body>
     </html>
   );

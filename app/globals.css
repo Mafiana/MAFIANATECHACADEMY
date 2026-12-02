@@ -1625,3 +1625,49 @@ fieldset{min-width:0}
     display: none;
   }
 }
+
+
+
+/* ===== Hero 3D Layer ===== */
+.hero2 {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.hero2-slides,
+.hero2-shade,
+.hero2-content,
+.hero2-dots {
+  position: relative;
+  z-index: 2;
+}
+
+/* Make sure content stays readable */
+.hero2-shade {
+  background: linear-gradient(
+    to bottom,
+    rgba(16, 32, 25, 0.55),
+    rgba(16, 32, 25, 0.75)
+  );
+}
+
+/* Optional: reduce 3D intensity on mobile */
+@media (max-width: 768px) {
+  .hero3d {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero3d {
+    display: none;
+  }
+}

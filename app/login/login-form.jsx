@@ -98,8 +98,23 @@ export default function AdminLogin() {
       {/* Full-screen loader – always shown while busy or redirecting */}
       {(busy || redirecting) && (
         <div className="auth-loading" role="status" aria-live="polite">
-          <span className="spin big" aria-hidden="true" />
-          <p>{redirecting ? "Opening the admin panel..." : "Signing you in..."}</p>
+{/* Full-screen loader – always shown while busy or redirecting */}
+{(busy || redirecting) && (
+  <div className="auth-loading" role="status" aria-live="polite">
+    <span className="spin big" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => (
+        <i
+          key={i}
+          style={{
+            transform: `rotate(${i * 30}deg) translate(146%)`,
+            animationDelay: `calc(var(--duration, 1.2s) / 12 * ${i - 12})`,
+          }}
+        />
+      ))}
+    </span>
+    <p>{redirecting ? "Opening the admin panel..." : "Signing you in..."}</p>
+  </div>
+)}          <p>{redirecting ? "Opening the admin panel..." : "Signing you in..."}</p>
         </div>
       )}
     </AuthShell>
