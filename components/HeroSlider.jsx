@@ -1,11 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-
-const Hero3D = dynamic(() => import("./Hero3D"), { ssr: false });
 
 const SLIDES = ["/hero/1.jpg", "/hero/2.jpg", "/hero/3.jpg", "/hero/4.jpg"];
-const EVERY = 5500;
+const EVERY = 5500; // ms between slides
 
 export default function HeroSlider({ children }) {
   const [i, setI] = useState(0);
@@ -19,9 +16,6 @@ export default function HeroSlider({ children }) {
 
   return (
     <header className="hero2" id="top">
-      {/* 3D Layer */}
-      <Hero3D />
-
       <div className="hero2-slides" aria-hidden="true">
         {SLIDES.map((src, k) => (
           <img
