@@ -112,8 +112,8 @@ export default function Course({ params }) {
       Ask a question
     </a>
     <ul className="fc-incl">
-      <li>Certificate on completion</li>
-      <li>Academy ID card and learning materials</li>
+      <li>Certificate on completion (after all modules + final exam)</li>
+      <li>Learning materials</li>
       <li>Access to your student portal with lessons and quizzes</li>
       <li>Career support after the course</li>
     </ul>

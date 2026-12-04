@@ -25,7 +25,7 @@ export default async function Courses() {
               <p style={{ margin: "12px 0 16px" }}>{e.certificate_issued ? <span className="pill gold">Certificate ready</span> : <span className="pill">In progress</span>}</p>
               {e.certificate_issued
                 ? <Link className="btn course-btn" href={`/portal/certificate/${e.id}`}>View and print certificate</Link>
-                : <p className="m" style={{ margin: "auto 0 0" }}>Your certificate appears here once you finish the course and clear your fees.</p>}
+                : <p className="m" style={{ margin: "auto 0 0" }}>Your certificate appears here once you finish all modules, pass the final exam, and the academy issues it.</p>}
             </div>
           </article>
         ))}

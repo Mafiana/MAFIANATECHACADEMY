@@ -12,7 +12,7 @@ export default async function CoursePage() {
       <div>
         <Link href="/portal/quizzes" className="m">← All modules</Link>
         <h3 style={{ fontSize: 26, marginTop: 6 }}>Interactive Computer Science Course</h3>
-        <span className="m" style={{ color: "var(--mute)" }}>Lessons, practice activities, module quizzes, a final test and a certificate.</span>
+        <span className="m" style={{ color: "var(--mute)" }}>Lessons, practice activities, module quizzes and a final exam. Finish every module and pass the exam to earn your certificate.</span>
       </div>
       <CourseAppClient />
     </PortalShell>

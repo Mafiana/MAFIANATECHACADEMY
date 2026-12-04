@@ -28,13 +28,13 @@ const ABOUT = [
   ["Taught by a working developer", "Founded by Stanley Mafiana, a web developer and IT support specialist who builds for real clients every week."],
   ["Physical or online", "Sit in class with a teacher, or join online for a lower fee. The content is the same."],
   ["Pay small small", "Book your seat with half the fee and pay the balance in installments. Most courses allow it."],
-  ["Certificate and ID card", "Every student gets an academy ID card, learning materials and a certificate on completion."],
+  ["Certificate of Completion", "Every student receives a certificate upon successfully completing their selected course, recognising the skills and knowledge acquired."],
 ];
 const SERVICES = [
-  ["Admission office", "Register, pay your seat fee and get your ID card."],
+  ["Admission office", "Register, pay your seat fee and start learning."],
   ["Training hall and computer lab", "Practise on a computer during every class."],
   ["Online class studio", "Live and recorded classes for students outside town."],
-  ["Certificates and exams", "Final test and a certificate you can show employers."],
+  ["Certificates and exams", "Finish all modules, pass the final exam and earn a certificate you can show employers."],
   ["Career support", "Guidance on jobs, freelancing and finding your first clients."],
 ];
 const SVG = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" };
@@ -63,7 +63,7 @@ const TEAM = [
 const FAQ = [
   ["Can I pay in installments?", "Yes. Pay half to book your seat and the balance before week 3. Digital Literacy is paid once."],
   ["Do I need my own laptop?", "Physical students can use our computer lab. Online students need a laptop. We sell accessories and can help you get one."],
-  ["Is there a certificate?", "Yes. Every student receives an ID card, certificate and materials."],
+  ["Is there a certificate?", "Yes. Complete every module in your course and pass the final exam to receive a Certificate of Completion."],
   ["Can I start with no experience?", "Yes. Computer Basics + Office is made for complete beginners."],
   ["Do you help with jobs?", "Yes. Career support covers job applications, freelancing and finding your first clients."],
 ];
@@ -288,7 +288,7 @@ export default function App({ shop, ebooks = [] }) {
                 <p style={{ margin: 0, color: "var(--mute)", fontSize: 16, lineHeight: 1.65 }}>{ABOUT[3][1]}</p>
               </div>
               <div className="about-img" style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "16/10", background: "var(--mint)", minHeight: 220, order: 2 }}>
-                <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=900&q=80" alt="Certificate and ID card" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=900&q=80" alt="Certificate of Completion" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
               </div>
             </div>
           </div>
@@ -304,9 +304,9 @@ export default function App({ shop, ebooks = [] }) {
             <div className="svc-copy">
               <h3>Support at every step of your training</h3>
               <p>
-                Your journey starts at our Admission Office, where you register and get your ID. From there, you’ll master
-                your skills in our Training Hall or join our Online Studio from anywhere in the world. Once your final
-                exams are passed, you’ll walk away with a Certificate to show employers. But we don’t stop there—our Career
+                Your journey starts at our Admission Office, where you register and begin learning. From there, you’ll master
+                your skills in our Training Hall or join our Online Studio from anywhere in the world. Once you finish all
+                modules and pass the final exam, you’ll walk away with a Certificate of Completion to show employers. But we don’t stop there—our Career
                 Support team steps in to help you land your first job or freelance client, bridging the gap between the
                 classroom and your career.
               </p>

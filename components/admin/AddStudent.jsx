@@ -26,7 +26,7 @@ export default function AddStudent() {
       <input name="name" required minLength={2} maxLength={80} autoComplete="off" value={f.name} onChange={(e) => change({ name: e.target.value })} />
       <label>Phone number <span className="m">optional, helps you find them later</span></label>
       <input name="phone" type="tel" maxLength={30} autoComplete="off" value={f.phone} onChange={(e) => change({ phone: e.target.value })} />
-      <label>Gender <span className="m">optional · appears on the Student ID card</span></label>
+      <label>Gender <span className="m">optional</span></label>
       <select name="gender" defaultValue="">
         <option value="">Not set</option>
         <option value="Male">Male</option>

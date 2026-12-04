@@ -12,7 +12,7 @@ const sections = [
     "If you contact us on WhatsApp we see your phone number and the messages you send.",
   ]],
   ["How we use your information", [
-    "We use your information to create and run your student account, enroll you in courses, record payments and attendance, issue your ID card and certificate, answer your questions and send important notices about your classes.",
+    "We use your information to create and run your student account, enroll you in courses, record payments and attendance, issue your Certificate of Completion, answer your questions and send important notices about your classes.",
     "We do not sell your personal information and we do not use it for third-party advertising.",
   ]],
   ["Where your data is stored", [

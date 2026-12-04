@@ -42,7 +42,7 @@ function PhotoEditor({ s }) {
     e.target.value = "";
     if (!f) return;
     try {
-      const blob = await resizeImage(f, 480, 0.88, true);
+      const blob = await resizeImage(f, 640, 0.88, false);
       const fd = new FormData();
       fd.set("student", s.id);
       fd.set("photo", new File([blob], "photo.jpg", { type: "image/jpeg" }));
@@ -81,7 +81,7 @@ export default function StudentTools({ s }) {
           <input name="name" required minLength={2} maxLength={80} defaultValue={s.name} autoComplete="off" />
           <label>Phone number <span className="m">optional</span></label>
           <input name="phone" type="tel" maxLength={30} defaultValue={s.phone} autoComplete="off" />
-          <label>Gender <span className="m">shown on the Student ID card</span></label>
+          <label>Gender <span className="m">optional</span></label>
           <select name="gender" defaultValue={s.gender || ""}>
             <option value="">Not set</option>
             <option value="Male">Male</option>

@@ -2,6 +2,7 @@ import PortalShell from "../../../components/portal/PortalShell";
 import { getPortalData, waUrl } from "../../../lib/portalData";
 import { accessSummary } from "../../../lib/access";
 import { prettyDate } from "../../../lib/dates";
+import ProfilePhoto from "../../../components/portal/ProfilePhoto";
 
 export const metadata = { title: "Profile | MAF Tech Academy" };
 
@@ -21,9 +22,11 @@ export default async function Profile() {
       <div>
         <h3 style={{ fontSize: 26 }}>Profile</h3>
         <span className="m" style={{ color: "var(--mute)" }}>
-          Your details, Student ID and Access PIN.
+          Your details, Student ID, photo and Access PIN.
         </span>
       </div>
+
+      <ProfilePhoto name={p.full_name || d.name || ""} initialUrl={d.avatar || ""} />
 
       <div className="card">
         <h3>My details</h3>

@@ -186,12 +186,20 @@ export default async function Admin() {
     who: who(byId[e.student_id]),
   }));
 
-  const certs = enrollments.map((e) => ({
-    id: e.id,
-    course: e.course,
-    who: who(byId[e.student_id]),
-    issued: !!e.certificate_issued,
-  }));
+  const certs = enrollments.map((e) => {
+    const pays = payByStudent[e.student_id] || [];
+    const ens = enByStudent[e.student_id] || [];
+    const fees = ens.reduce((n, x) => n + (Number(x.total_fee) || 0), 0);
+    const paid = pays.reduce((n, x) => n + (Number(x.amount) || 0), 0);
+    return {
+      id: e.id,
+      course: e.course,
+      who: who(byId[e.student_id]),
+      issued: !!e.certificate_issued,
+      balance: fees - paid,
+      courseProgress: courseById[e.student_id] || null,
+    };
+  });
 
   const collected = payments.reduce((n, p) => n + (Number(p.amount) || 0), 0);
   const owed = rows.reduce((n, r) => n + Math.max(r.balance, 0), 0);
@@ -232,9 +240,10 @@ export default async function Admin() {
             <a href="#quizzes"><Icon name="quizzes" /> Quizzes</a>
             <a href="#shop-admin"><Icon name="shop" /> Student shop</a>
             <a href="#ebooks-admin"><Icon name="download" /> Ebooks</a>
+            <a href="#blog-admin"><Icon name="megaphone" /> Blog</a>
             <a href="#announcements"><Icon name="megaphone" /> Announcements</a>
             <a href="#feedback-admin"><Icon name="megaphone" /> Feedback</a>
-<a href="#support-admin"><Icon name="bell" /> Support</a>
+            <a href="#support-admin"><Icon name="bell" /> Support</a>
             <a href="#instructors"><Icon name="instructor" /> Instructors</a>
             <a href="#export"><Icon name="download" /> Export</a>
             <a href="/portal"><Icon name="eye" /> My student view</a>
@@ -333,7 +342,9 @@ export default async function Admin() {
             <Staff instructors={instructors} />
 
             <OnlineAdmin />
-            <BlogAdmin posts={blogRes.error ? [] : blogRes.data || []} missing={!!blogRes.error} />
+            <div id="blog-admin">
+              <BlogAdmin posts={blogRes.error ? [] : blogRes.data || []} missing={!!blogRes.error} />
+            </div>
             <ShopAdmin products={shopRes.error ? [] : shopRes.data || []} missing={!!shopRes.error} />
 <EbookAdmin
   ebooks={ebookRes?.error ? [] : ebookRes?.data || []}

@@ -11,7 +11,7 @@ const sections = [
     "Your PIN works for the period shown on your plan. The academy may renew, replace or pause a PIN, for example when fees are overdue or the PIN has been shared. When a PIN ends or is paused you cannot sign in until it is renewed or restored.",
   ]],
   ["Enrollment and registration fee", [
-    "Your seat is confirmed after you pay the registration fee of ₦5,000 and at least the first part of the course fee. The registration fee covers your academy ID card, learning materials and certificate.",
+    "Your seat is confirmed after you pay the registration fee of ₦5,000 and at least the first part of the course fee. The registration fee covers learning materials and your Certificate of Completion (issued after you finish all modules and pass the final exam).",
     "Course fees and class types (physical or online) are shown on the website and may change. The fee agreed at the time you enroll is the fee you pay for that course.",
   ]],
   ["Payments and installments", [

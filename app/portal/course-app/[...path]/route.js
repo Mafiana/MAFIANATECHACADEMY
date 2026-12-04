@@ -68,5 +68,8 @@ export async function GET(_req, { params }) {
     if (!pe && saved?.data) { const { _total, ...rest } = saved.data; progress = esc(rest); }
     body = body.toString("utf8").replace('<script src="course-data.js">', `<script>window.MAF_STUDENT=${student};window.MAF_PROGRESS=${progress};</script>\n  <script src="course-data.js">`);
   }
-  return new Response(body, { headers: { "Content-Type": type, "Cache-Control": "private, no-cache" } });
+  // Cache static course assets (js/css/images) briefly so reopening the module is faster; HTML stays no-cache so progress stays fresh.
+  const isHtml = path.extname(file).toLowerCase() === ".html";
+  const cache = isHtml ? "private, no-cache" : "private, max-age=300";
+  return new Response(body, { headers: { "Content-Type": type, "Cache-Control": cache } });
 }

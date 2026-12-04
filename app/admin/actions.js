@@ -199,6 +199,7 @@ export const setCertificate = admin(async (s, fd) => {
   const id = toInt(fd.get("id")), action = String(fd.get("action") || "");
   if (!(id > 0)) return bad("Enrollment not found.");
   const issue = action === "issue";
+  const force = String(fd.get("force") || "") === "1"; // admin override after confirming
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" }); // YYYY-MM-DD
   const { data: cur } = await s.from("enrollments").select("*").eq("id", id).maybeSingle();
   if (!cur) return bad("Enrollment not found.");
@@ -206,6 +207,21 @@ export const setCertificate = admin(async (s, fd) => {
   if (!issue) {
     res = await s.from("enrollments").update({ certificate_issued: false }).eq("id", id).select("student_id").single();
   } else {
+    // Certificate requires finishing all modules and passing the final exam (interactive course progress).
+    const { data: prog, error: pe } = await s.from("course_progress").select("data").eq("student_id", cur.student_id).maybeSingle();
+    if (!pe && prog?.data) {
+      const d = prog.data || {};
+      const moduleKeys = Object.keys(d).filter((k) => /^\d+$/.test(k));
+      const done = moduleKeys.filter((k) => d[k]?.completed).length;
+      const total = Number(d._total) || moduleKeys.length;
+      const passed = d.finalTestPassed === true;
+      if ((!passed || (total > 0 && done < total)) && !force) {
+        const parts = [];
+        if (total > 0 && done < total) parts.push(`${done} of ${total} modules completed`);
+        if (!passed) parts.push("final exam not passed");
+        return bad("Not eligible yet: " + parts.join("; ") + ". The student must finish all modules and pass the final exam. Tick \"Issue anyway\" only if you are sure.");
+      }
+    }
     // A certificate keeps its number for life (even if withdrawn and issued again), so a printed copy always verifies.
     for (let i = 0; i < 4; i++) {
       res = await s.from("enrollments").update({ certificate_issued: true, certificate_issued_at: today, certificate_code: cur.certificate_code || newCode() }).eq("id", id).select("student_id").single();
@@ -494,4 +510,195 @@ export const seedShop = admin(async (s) => {
   if (error) return tableErr(error);
   revalidatePath("/");
   return ok(`Loaded ${rows.length} starter products. Edit them below.`);
+});
+
+// ---- Image + student profile tools (needed by StudentTools, shop, blog) ----
+const IMG_EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const storageMsg = (e) => /bucket|not found|storage/i.test(e.message || "") ? "Picture storage is not set up yet. Run supabase/add-admin-upgrades.sql in the Supabase SQL Editor first." : "Could not upload the picture: " + e.message;
+
+async function readImage(fd, field, maxBytes) {
+  const f = fd.get(field);
+  if (!f || typeof f === "string" || !f.size) return { err: "Choose a picture first." };
+  const ext = IMG_EXT[f.type];
+  if (!ext) return { err: "Use a JPG, PNG or WebP picture." };
+  if (f.size > maxBytes) return { err: "That picture is too big. Choose one under " + Math.round(maxBytes / 1048576) + " MB." };
+  return { ext, type: f.type, buf: Buffer.from(await f.arrayBuffer()) };
+}
+
+export const updateStudent = admin(async (s, fd, user) => {
+  const name = String(fd.get("name") || "").trim().slice(0, 80);
+  const phone = String(fd.get("phone") || "").trim().slice(0, 30);
+  const genderRaw = String(fd.get("gender") || "").trim();
+  const gender = ["Male", "Female", "Other"].includes(genderRaw) ? genderRaw : null;
+  if (name.length < 2) return bad("Enter the student's full name.");
+  if (!phoneOk(phone)) return bad("That phone number does not look right.");
+  const r = await target(s, String(fd.get("student") || ""), user);
+  if (r.err) return bad(r.err);
+  const { error } = await s.from("profiles").update({ full_name: name, phone: phone || null, gender }).eq("id", r.t.id);
+  if (error) {
+    if (/gender/.test(error.message)) return bad("Gender column is not set up yet. Run the gender SQL migration in Supabase first.");
+    return dbErr(error);
+  }
+  try { await serviceClient().auth.admin.updateUserById(r.t.id, { user_metadata: { full_name: name, phone: phone || undefined, pin_account: true } }); } catch {}
+  return ok("Saved. The name is now " + name + ".");
+});
+
+export const setAvatar = admin(async (s, fd, user) => {
+  const r = await target(s, String(fd.get("student") || ""), user);
+  if (r.err) return bad(r.err);
+  if (fd.get("remove") === "1") {
+    try { await serviceClient().storage.from("avatars").remove(Object.values(IMG_EXT).map((x) => `${r.t.id}.${x}`)); } catch {}
+    const { error } = await s.from("profiles").update({ avatar_url: null }).eq("id", r.t.id);
+    return error ? dbErr(error) : ok("Picture removed.");
+  }
+  const img = await readImage(fd, "photo", 1.5 * 1048576);
+  if (img.err) return bad(img.err);
+  let svc;
+  try { svc = serviceClient(); } catch (e) { return bad(setupMsg(e)); }
+  const path = `${r.t.id}.${img.ext}`;
+  const up = await svc.storage.from("avatars").upload(path, img.buf, { contentType: img.type, upsert: true });
+  if (up.error) return bad(storageMsg(up.error));
+  const url = svc.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
+  const { error } = await s.from("profiles").update({ avatar_url: url }).eq("id", r.t.id);
+  if (error) return /avatar_url/.test(error.message) ? bad("Picture storage is not set up yet. Run supabase/add-admin-upgrades.sql in the Supabase SQL Editor first.") : dbErr(error);
+  return { ...ok("Picture saved."), url };
+});
+
+export const deleteStudent = admin(async (s, fd, user) => {
+  const r = await target(s, String(fd.get("student") || ""), user);
+  if (r.err) return bad(r.err);
+  if (r.t.role !== "student") return bad("Instructors are removed from the Instructors section.");
+  let svc;
+  try { svc = serviceClient(); } catch (e) { return bad(setupMsg(e)); }
+  try { await svc.storage.from("avatars").remove(Object.values(IMG_EXT).map((x) => `${r.t.id}.${x}`)); } catch {}
+  const { error } = await svc.auth.admin.deleteUser(r.t.id);
+  if (error) return bad("Could not delete the student: " + error.message + ".");
+  return ok((r.t.full_name || "The student") + " was deleted.");
+});
+
+// Alias used by Staff / Students UI
+
+export const setAccess = admin(async (s, fd, user) => {
+  const act = String(fd.get("action") || "");
+  if (!["pause", "restore"].includes(act)) return bad("Invalid action.");
+  const r = await target(s, String(fd.get("student") || ""), user);
+  if (r.err) return bad(r.err);
+  const pause = act === "pause";
+  const { error } = await s.from("profiles").update({ access_status: pause ? "revoked" : "active" }).eq("id", r.t.id);
+  if (error) return dbErr(error);
+  try { await serviceClient().auth.admin.updateUserById(r.t.id, { ban_duration: pause ? "876000h" : "none" }); } catch (e) { return bad(setupMsg(e)); }
+  const who = r.t.full_name || "This person";
+  const ended = !pause && r.t.role === "student" && r.t.access_until && r.t.access_until < lagosToday();
+  return ok(pause ? `${who}'s access is paused. Their PIN stops working now.` : ended ? `${who}'s access is switched on, but the end date has already passed. Use Renew to extend it.` : `${who}'s access is back on.`);
+});
+
+
+// ---- synced missing actions ----
+export const postAnnouncement = admin(async (s, fd) => {
+  const title = String(fd.get("title") || "").trim().slice(0, 100);
+  const body = String(fd.get("body") || "").trim().slice(0, 1000);
+  if (!title) return bad("Give the announcement a title.");
+  const { error } = await s.from("announcements").insert({ title, body });
+  return error ? noTable(error) : ok("Posted. Students see it on their dashboard.");
+});
+
+export const deleteAnnouncement = admin(async (s, fd) => {
+  const id = toInt(fd.get("id"));
+  if (!(id > 0)) return bad("Announcement not found.");
+  const { error } = await s.from("announcements").delete().eq("id", id);
+  return error ? noTable(error) : ok("Announcement deleted.");
+});
+
+export const addLesson = staff(async (s, fd, user, role) => {
+  const course = String(fd.get("course") || "");
+  if (!COURSE_NAMES.includes(course)) return bad("Choose a course.");
+  if (outside(await courseScope(s, user, role), course)) return bad(SCOPE_MSG);
+  const f = lessonFields(fd);
+  if (f.err) return bad(f.err);
+  let position = f.position;
+  if (position === null) {
+    const { data: last } = await s.from("lessons").select("position").eq("course", course).order("position", { ascending: false }).limit(1);
+    position = (last?.[0]?.position || 0) + 1;
+  }
+  const { error } = await s.from("lessons").insert({ course, title: f.title, video_url: f.url, minutes: f.minutes, position });
+  return error ? lqErr(error) : ok("Lesson added to " + course + ". Enrolled students can watch it now.");
+});
+
+export const updateLesson = staff(async (s, fd, user, role) => {
+  const id = toInt(fd.get("id"));
+  if (!(id > 0)) return bad("Lesson not found.");
+  const scope = await courseScope(s, user, role);
+  if (scope) { const { data: l } = await s.from("lessons").select("course").eq("id", id).maybeSingle(); if (!l || outside(scope, l.course)) return bad(SCOPE_MSG); }
+  const f = lessonFields(fd);
+  if (f.err) return bad(f.err);
+  const patch = { title: f.title, video_url: f.url, minutes: f.minutes };
+  if (f.position !== null) patch.position = f.position;
+  const { error } = await s.from("lessons").update(patch).eq("id", id);
+  return error ? lqErr(error) : ok("Lesson updated.");
+});
+
+export const deleteLesson = staff(async (s, fd, user, role) => {
+  const id = toInt(fd.get("id"));
+  if (!(id > 0)) return bad("Lesson not found.");
+  const scope = await courseScope(s, user, role);
+  if (scope) { const { data: l } = await s.from("lessons").select("course").eq("id", id).maybeSingle(); if (!l || outside(scope, l.course)) return bad(SCOPE_MSG); }
+  const { error } = await s.from("lessons").delete().eq("id", id);
+  return error ? lqErr(error) : ok("Lesson deleted.");
+});
+
+export const createQuiz = staff(async (s, fd, user, role) => {
+  const course = String(fd.get("course") || "");
+  const title = String(fd.get("title") || "").trim().slice(0, 120);
+  if (!COURSE_NAMES.includes(course)) return bad("Choose a course.");
+  if (outside(await courseScope(s, user, role), course)) return bad(SCOPE_MSG);
+  if (!title) return bad("Give the quiz a title.");
+  let raw;
+  try { raw = JSON.parse(String(fd.get("payload") || "[]")); } catch { return bad("Could not read the questions."); }
+  if (!Array.isArray(raw) || raw.length < 1) return bad("Add at least one question.");
+  if (raw.length > 50) return bad("A quiz can have at most 50 questions.");
+  const questions = [], answers = [];
+  for (let i = 0; i < raw.length; i++) {
+    const q = String(raw[i]?.q || "").trim().slice(0, 300);
+    const opts = Array.isArray(raw[i]?.options) ? raw[i].options.map((o) => String(o || "").trim().slice(0, 200)) : [];
+    const answer = raw[i]?.answer;
+    if (!q) return bad("Question " + (i + 1) + " is empty.");
+    if (opts.length < 2 || opts.length > 6 || opts.some((o) => !o)) return bad("Question " + (i + 1) + " needs 2 to 6 options, all filled in.");
+    if (!Number.isInteger(answer) || answer < 0 || answer >= opts.length) return bad("Choose the correct answer for question " + (i + 1) + ".");
+    questions.push({ q, options: opts }); answers.push(answer);
+  }
+  const { data: quiz, error } = await s.from("quizzes").insert({ course, title, questions }).select("id").single();
+  if (error) return lqErr(error);
+  const { error: e2 } = await s.from("quiz_keys").insert({ quiz_id: quiz.id, answers });
+  if (e2) { await s.from("quizzes").delete().eq("id", quiz.id); return lqErr(e2); }
+  return ok("Quiz created with " + questions.length + " question" + (questions.length === 1 ? "" : "s") + ". Enrolled students can take it now.");
+});
+
+export const deleteQuiz = staff(async (s, fd, user, role) => {
+  const id = toInt(fd.get("id"));
+  if (!(id > 0)) return bad("Quiz not found.");
+  const scope = await courseScope(s, user, role);
+  if (scope) { const { data: z } = await s.from("quizzes").select("course").eq("id", id).maybeSingle(); if (!z || outside(scope, z.course)) return bad(SCOPE_MSG); }
+  const { error } = await s.from("quizzes").delete().eq("id", id);
+  return error ? lqErr(error) : ok("Quiz deleted along with its results.");
+});
+
+export const uploadBlogImage = admin(async (s, fd) => {
+  const img = await readImage(fd, "photo", 3 * 1048576);
+  if (img.err) return bad(img.err);
+  let svc;
+  try { svc = serviceClient(); } catch (e) { return bad(setupMsg(e)); }
+  const path = `${Date.now()}-${randomBytes(4).toString("hex")}.${img.ext}`;
+  const up = await svc.storage.from("blog-images").upload(path, img.buf, { contentType: img.type });
+  if (up.error) return bad(storageMsg(up.error));
+  return { ...ok("Picture uploaded."), url: svc.storage.from("blog-images").getPublicUrl(path).data.publicUrl };
+});
+
+
+// ---- renewal reminder stubs (WhatsApp/email wiring can be added later) ----
+export const sendDueReminders = admin(async () => ok("Reminder sending is not configured yet."));
+export const sendRenewalReminder = admin(async () => ok("Reminder sending is not configured yet."));
+export const markReminded = admin(async (s, fd) => {
+  const id = String(fd.get("student") || "");
+  if (!UUID.test(id)) return bad("Choose a student.");
+  return ok("Noted.");
 });
