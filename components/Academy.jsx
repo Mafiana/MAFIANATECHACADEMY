@@ -124,93 +124,93 @@ function EnrollForm() {
 export default function App({ shop, ebooks = [] }) {
   const coursesGridRef = useRef(null);
 
- useEffect(() => {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const ctx = gsap.context(() => {
-    // 1. Course cards – better staggered entrance
-    if (coursesGridRef.current) {
-      const cards = coursesGridRef.current.querySelectorAll(".cc");
-      gsap.from(cards, {
-        opacity: 0,
-        y: 60,
-        scale: 0.94,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: coursesGridRef.current,
-          start: "top 85%",
-          toggleActions: "play none none none",
-        },
+    const ctx = gsap.context(() => {
+      if (coursesGridRef.current) {
+        const cards = coursesGridRef.current.querySelectorAll(".cc");
+        gsap.from(cards, {
+          opacity: 0,
+          y: 60,
+          scale: 0.94,
+          duration: 0.8,
+          stagger: 0.12,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: coursesGridRef.current,
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+        });
+      }
+
+      gsap.utils.toArray("section > h2, section > .sub").forEach((el) => {
+        gsap.from(el, {
+          opacity: 0,
+          y: 30,
+          duration: 0.7,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            toggleActions: "play none none none",
+          },
+        });
       });
-    }
 
-    // 2. Section titles + subtitles
-    gsap.utils.toArray("section > h2, section > .sub").forEach((el) => {
-      gsap.from(el, {
-        opacity: 0,
-        y: 30,
-        duration: 0.7,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 88%",
-          toggleActions: "play none none none",
-        },
-      });
-    });
+  gsap.utils.toArray(".about-row").forEach((row) => {
+  const img = row.querySelector(".about-img");
+  const body = row.querySelector(".about-body");
 
-    // 3. About section rows
-    gsap.utils.toArray(".about-row").forEach((row, i) => {
-      const img = row.querySelector(".about-img");
-      const body = row.querySelector(".about-body");
+  // Only animate elements that actually exist
+  const targets = [img, body].filter(Boolean);
 
-      gsap.from([img, body], {
-        opacity: 0,
-        y: 40,
-        duration: 0.85,
-        stagger: 0.15,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: row,
-          start: "top 80%",
-          toggleActions: "play none none none",
-        },
-      });
-    });
-
-    // 4. Services cycle items
-    gsap.utils.toArray(".svc-cycle li").forEach((item, i) => {
-      gsap.from(item, {
-        opacity: 0,
-        x: -20,
-        duration: 0.6,
-        delay: i * 0.08,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: ".svc-cycle",
-          start: "top 80%",
-          toggleActions: "play none none none",
-        },
-      });
-    });
-
-    // 5. Soft parallax on hero content
-    gsap.to(".hero2-content", {
-      yPercent: 12,
-      ease: "none",
+  if (targets.length) {
+    gsap.from(targets, {
+      opacity: 0,
+      y: 40,
+      duration: 0.85,
+      stagger: 0.15,
+      ease: "power3.out",
       scrollTrigger: {
-        trigger: ".hero2",
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
+        trigger: row,
+        start: "top 80%",
+        toggleActions: "play none none none",
       },
     });
-  });
+  }
+});
 
-  return () => ctx.revert(); // clean up all animations & ScrollTriggers
-}, []);
+      gsap.utils.toArray(".svc-cycle li").forEach((item, i) => {
+        gsap.from(item, {
+          opacity: 0,
+          x: -20,
+          duration: 0.6,
+          delay: i * 0.08,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: ".svc-cycle",
+            start: "top 80%",
+            toggleActions: "play none none none",
+          },
+        });
+      });
+
+      gsap.to(".hero2-content", {
+        yPercent: 12,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero2",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <>
@@ -245,12 +245,47 @@ export default function App({ shop, ebooks = [] }) {
             .about-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
             .about-body h3 { font-size: 24px; margin: 0 0 12px; }
             .about-body p { margin: 0; color: var(--mute); font-size: 16px; line-height: 1.65; }
+            
+            /* Polished Certificate Frame */
+            .cert-frame {
+              border-radius: 18px;
+              overflow: hidden;
+              aspect-ratio: 16/10;
+              min-height: 240px;
+              background: linear-gradient(145deg, #f8f4eb, #f1ebe0);
+              padding: 18px;
+              box-shadow: 
+                0 4px 6px rgba(0,0,0,0.04),
+                0 12px 24px rgba(0,0,0,0.08),
+                0 24px 48px rgba(0,0,0,0.06),
+                inset 0 0 0 1px rgba(180, 150, 90, 0.25);
+              position: relative;
+            }
+            .cert-frame::before {
+              content: "";
+              position: absolute;
+              inset: 10px;
+              border: 1px solid rgba(180, 150, 90, 0.35);
+              border-radius: 12px;
+              pointer-events: none;
+            }
+            .cert-frame img {
+              width: 100%;
+              height: 100%;
+              object-fit: contain;
+              display: block;
+              border-radius: 8px;
+              background: #faf8f2;
+            }
+
             @media (max-width: 720px) {
               .about-row { grid-template-columns: 1fr !important; gap: 16px !important; }
               .about-row .about-body { order: 2 !important; }
               .about-row .about-img { order: 1 !important; min-height: 180px; }
+              .cert-frame { min-height: 200px; padding: 12px; }
             }
           `}</style>
+
           <div className="about-alt">
             <div className="about-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
               <div className="about-img" style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "16/10", background: "var(--mint)", minHeight: 220 }}>
@@ -282,13 +317,17 @@ export default function App({ shop, ebooks = [] }) {
               </div>
             </div>
 
+            {/* ===== Certificate of Completion - Polished Version ===== */}
             <div className="about-row reverse" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
               <div className="about-body" style={{ order: 1 }}>
                 <h3 style={{ fontSize: 24, margin: "0 0 12px" }}>{ABOUT[3][0]}</h3>
                 <p style={{ margin: 0, color: "var(--mute)", fontSize: 16, lineHeight: 1.65 }}>{ABOUT[3][1]}</p>
               </div>
-              <div className="about-img" style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "16/10", background: "var(--mint)", minHeight: 220, order: 2 }}>
-                <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=900&q=80" alt="Certificate of Completion" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              <div className="cert-frame" style={{ order: 2 }}>
+                <img 
+                  src="/certificate-demo.png" 
+                  alt="Certificate of Completion - MAF Tech Academy" 
+                />
               </div>
             </div>
           </div>
@@ -376,7 +415,7 @@ export default function App({ shop, ebooks = [] }) {
                 <div className="more-img">
                   {i === 0 && <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&q=80" alt="Corporate training" />}
                   {i === 1 && <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&q=80" alt="Online courses" />}
-                  {i === 2 && <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80" alt="Course + laptop" />}
+                  {i === 2 && <img src="/course-laptop-accessories.png" alt="Course + laptop + accessories" />}
                 </div>
                 <div className="more-body">
                   <h3>{t}</h3>

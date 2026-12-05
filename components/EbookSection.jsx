@@ -6,6 +6,7 @@ const PER_PAGE = 8;
 export default function EbookSection({ ebooks = [] }) {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
+  const [openSummary, setOpenSummary] = useState(null);
 
   const list = useMemo(() => {
     const filtered = ebooks.filter(
@@ -18,7 +19,6 @@ export default function EbookSection({ ebooks = [] }) {
     return filtered;
   }, [ebooks, q]);
 
-  // Reset to page 1 when search changes
   const totalPages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const safePage = Math.min(page, totalPages);
   const start = (safePage - 1) * PER_PAGE;
@@ -28,6 +28,10 @@ export default function EbookSection({ ebooks = [] }) {
 
   function goTo(p) {
     setPage(Math.max(1, Math.min(p, totalPages)));
+  }
+
+  function toggleSummary(id) {
+    setOpenSummary((prev) => (prev === id ? null : id));
   }
 
   return (
@@ -84,17 +88,31 @@ export default function EbookSection({ ebooks = [] }) {
               {book.category && <span className="ebook-cat">{book.category}</span>}
               <h3>{book.title}</h3>
               {book.author && <p className="ebook-author">by {book.author}</p>}
-              {book.description && (
-                <p className="ebook-desc">{book.description}</p>
+
+              <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="btn ghost sm"
+                  onClick={() => toggleSummary(book.id)}
+                >
+                  {openSummary === book.id ? "Hide Summary" : "Summary"}
+                </button>
+
+                <a
+                  className="btn sm ebook-dl"
+                  href={book.file}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Download
+                </a>
+              </div>
+
+              {openSummary === book.id && (
+                <p className="ebook-desc" style={{ marginTop: 12, fontSize: 14, lineHeight: 1.55 }}>
+                  {book.description || "No summary available yet."}
+                </p>
               )}
-              <a
-                className="btn sm ebook-dl"
-                href={book.file}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Download
-              </a>
             </div>
           </article>
         ))}
