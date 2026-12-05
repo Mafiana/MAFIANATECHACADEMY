@@ -233,105 +233,70 @@ export default function App({ shop, ebooks = [] }) {
 
       <div className="wrap">
         {/* ===== About the academy ===== */}
-        <Section
-          id="about"
-          title="About the academy"
-          sub="MAF Tech Academy teaches practical skills you can use for work the same month you learn them. Small classes, real projects and a certificate at the end."
-        >
-          <style>{`
-            .about-alt { display: flex; flex-direction: column; gap: 48px; margin-top: 28px; }
-            .about-row { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
-            .about-img { border-radius: 16px; overflow: hidden; aspect-ratio: 16/10; background: var(--mint); min-height: 220px; }
-            .about-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-            .about-body h3 { font-size: 24px; margin: 0 0 12px; }
-            .about-body p { margin: 0; color: var(--mute); font-size: 16px; line-height: 1.65; }
-            
-            /* Polished Certificate Frame */
-            .cert-frame {
-              border-radius: 18px;
-              overflow: hidden;
-              aspect-ratio: 16/10;
-              min-height: 240px;
-              background: linear-gradient(145deg, #f8f4eb, #f1ebe0);
-              padding: 18px;
-              box-shadow: 
-                0 4px 6px rgba(0,0,0,0.04),
-                0 12px 24px rgba(0,0,0,0.08),
-                0 24px 48px rgba(0,0,0,0.06),
-                inset 0 0 0 1px rgba(180, 150, 90, 0.25);
-              position: relative;
-            }
-            .cert-frame::before {
-              content: "";
-              position: absolute;
-              inset: 10px;
-              border: 1px solid rgba(180, 150, 90, 0.35);
-              border-radius: 12px;
-              pointer-events: none;
-            }
-            .cert-frame img {
-              width: 100%;
-              height: 100%;
-              object-fit: contain;
-              display: block;
-              border-radius: 8px;
-              background: #faf8f2;
-            }
+        {/* ===== About the academy ===== */}
+<Section
+  id="about"
+  title="About the academy"
+  sub="MAF Tech Academy teaches practical skills you can use for work the same month you learn them. Small classes, real projects and a certificate at the end."
+>
+  <div className="about-alt">
+    {/* 1. Taught by a working developer */}
+    <div className="about-row">
+      <div className="about-img">
+        <img
+          src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=80"
+          alt="Students learning together"
+        />
+      </div>
+      <div className="about-body">
+        <h3>{ABOUT[0][0]}</h3>
+        <p>{ABOUT[0][1]}</p>
+      </div>
+    </div>
 
-            @media (max-width: 720px) {
-              .about-row { grid-template-columns: 1fr !important; gap: 16px !important; }
-              .about-row .about-body { order: 2 !important; }
-              .about-row .about-img { order: 1 !important; min-height: 180px; }
-              .cert-frame { min-height: 200px; padding: 12px; }
-            }
-          `}</style>
+    {/* 2. Physical or online */}
+    <div className="about-row reverse">
+      <div className="about-body">
+        <h3>{ABOUT[1][0]}</h3>
+        <p>{ABOUT[1][1]}</p>
+      </div>
+      <div className="about-img">
+        <img
+          src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&q=80"
+          alt="Online and physical classes"
+        />
+      </div>
+    </div>
 
-          <div className="about-alt">
-            <div className="about-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
-              <div className="about-img" style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "16/10", background: "var(--mint)", minHeight: 220 }}>
-                <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900&q=80" alt="Students learning together" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-              </div>
-              <div className="about-body">
-                <h3 style={{ fontSize: 24, margin: "0 0 12px" }}>{ABOUT[0][0]}</h3>
-                <p style={{ margin: 0, color: "var(--mute)", fontSize: 16, lineHeight: 1.65 }}>{ABOUT[0][1]}</p>
-              </div>
-            </div>
+    {/* 3. Pay small small */}
+    <div className="about-row">
+      <div className="about-img">
+        <img
+          src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=900&q=80"
+          alt="Flexible payment plans"
+        />
+      </div>
+      <div className="about-body">
+        <h3>{ABOUT[2][0]}</h3>
+        <p>{ABOUT[2][1]}</p>
+      </div>
+    </div>
 
-            <div className="about-row reverse" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
-              <div className="about-body" style={{ order: 1 }}>
-                <h3 style={{ fontSize: 24, margin: "0 0 12px" }}>{ABOUT[1][0]}</h3>
-                <p style={{ margin: 0, color: "var(--mute)", fontSize: 16, lineHeight: 1.65 }}>{ABOUT[1][1]}</p>
-              </div>
-              <div className="about-img" style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "16/10", background: "var(--mint)", minHeight: 220, order: 2 }}>
-                <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&q=80" alt="Online and physical classes" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-              </div>
-            </div>
-
-            <div className="about-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
-              <div className="about-img" style={{ borderRadius: 16, overflow: "hidden", aspectRatio: "16/10", background: "var(--mint)", minHeight: 220 }}>
-                <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=900&q=80" alt="Flexible payment plans" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-              </div>
-              <div className="about-body">
-                <h3 style={{ fontSize: 24, margin: "0 0 12px" }}>{ABOUT[2][0]}</h3>
-                <p style={{ margin: 0, color: "var(--mute)", fontSize: 16, lineHeight: 1.65 }}>{ABOUT[2][1]}</p>
-              </div>
-            </div>
-
-            {/* ===== Certificate of Completion - Polished Version ===== */}
-            <div className="about-row reverse" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 36, alignItems: "center" }}>
-              <div className="about-body" style={{ order: 1 }}>
-                <h3 style={{ fontSize: 24, margin: "0 0 12px" }}>{ABOUT[3][0]}</h3>
-                <p style={{ margin: 0, color: "var(--mute)", fontSize: 16, lineHeight: 1.65 }}>{ABOUT[3][1]}</p>
-              </div>
-              <div className="cert-frame" style={{ order: 2 }}>
-                <img 
-                  src="/certificate-demo.png" 
-                  alt="Certificate of Completion - MAF Tech Academy" 
-                />
-              </div>
-            </div>
-          </div>
-        </Section>
+    {/* 4. Certificate of Completion */}
+    <div className="about-row reverse">
+      <div className="about-body">
+        <h3>{ABOUT[3][0]}</h3>
+        <p>{ABOUT[3][1]}</p>
+      </div>
+      <div className="about-img cert-frame">
+        <img
+          src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=900&q=80"
+          alt="Certificate of Completion"
+        />
+      </div>
+    </div>
+  </div>
+</Section>
 
         {/* ===== Student services ===== */}
         <Section
