@@ -125,6 +125,15 @@ export default function ShopAdmin({ products = [], missing = false }) {
                 {form.img && <button type="button" className="btn ghost sm" onClick={() => setForm({ ...form, img: "" })}>Remove</button>}
               </div>
               <input ref={mainRef} type="file" accept="image/*" hidden onChange={(e) => pickImage(e, "main")} />
+              <div style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <input
+                  type="url"
+                  placeholder="Or paste image URL here"
+                  value={form.img || ""}
+                  onChange={(e) => setForm({ ...form, img: e.target.value, imgs: form.imgs.length ? form.imgs : (e.target.value ? [e.target.value] : []) })}
+                  style={{ flex: 1, minWidth: 200, padding: "8px 12px", borderRadius: 10, border: "1.5px solid var(--line)", font: "inherit" }}
+                />
+              </div>
             </div>
 
             <div className="full">

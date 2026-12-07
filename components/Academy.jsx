@@ -111,6 +111,7 @@ function EnrollForm() {
         {COURSES.map((c) => (
           <option key={c.n}>{c.n}</option>
         ))}
+        <option value="Others">Others</option>
       </select>
       <label htmlFor="fm">Message (optional)</label>
       <textarea id="fm" rows="3" value={msg} onChange={(e) => setMsg(e.target.value)} />
@@ -262,8 +263,8 @@ export default function App({ shop, ebooks = [] }) {
       </div>
       <div className="about-img">
         <img
-          src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900&q=80"
-          alt="Online and physical classes"
+          src="/online-vs-classroom.png"
+          alt="Online learning vs Classroom learning"
         />
       </div>
     </div>
@@ -288,9 +289,9 @@ export default function App({ shop, ebooks = [] }) {
         <h3>{ABOUT[3][0]}</h3>
         <p>{ABOUT[3][1]}</p>
       </div>
-      <div className="about-img cert-frame">
+      <div className="about-img">
         <img
-          src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=900&q=80"
+          src="/certificate-demo.png"
           alt="Certificate of Completion"
         />
       </div>
