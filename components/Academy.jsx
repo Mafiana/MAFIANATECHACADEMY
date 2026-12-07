@@ -256,18 +256,19 @@ export default function App({ shop, ebooks = [] }) {
     </div>
 
     {/* 2. Physical or online */}
-    <div className="about-row reverse">
-      <div className="about-body">
-        <h3>{ABOUT[1][0]}</h3>
-        <p>{ABOUT[1][1]}</p>
-      </div>
-      <div className="about-img">
-        <img
-          src="/online-vs-classroom.png"
-          alt="Online learning vs Classroom learning"
-        />
-      </div>
-    </div>
+    {/* 2. Physical or online */}
+<div className="about-row reverse">
+  <div className="about-body">
+    <h3>{ABOUT[1][0]}</h3>
+    <p>{ABOUT[1][1]}</p>
+  </div>
+  <div className="about-img no-ratio">
+  <img
+    src="/online-vs-classroom.png"
+    alt="Online vs Classroom Learning"
+  />
+</div>
+</div>
 
     {/* 3. Pay small small */}
     <div className="about-row">
